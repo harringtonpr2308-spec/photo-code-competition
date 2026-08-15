@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Submission #{{ sub.id }}{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm">← Back to Dashboard</a>
+</div>
+
+<div class="row">
+  <div class="col-md-6 mb-4">
+    <div class="card p-3">
+      <h4 class="mb-3">Photo</h4>
+      <img src="{{ url_for('uploaded_file', filename=sub.photo_filename) }}"
+           class="photo-large d-block mx-auto" alt="Submitted photo">
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-4">
+      <h4 class="mb-3">Details</h4>
+      <dl class="row mb-0">
+        <dt class="col-sm-5">ID</dt>
+        <dd class="col-sm-7">#{{ sub.id }}</dd>
+        <dt class="col-sm-5">Email</dt>
+        <dd class="col-sm-7">{{ sub.email }}</dd>
+        <dt class="col-sm-5">Unique Code</dt>
+        <dd class="col-sm-7">
+          <code>{{ sub.unique_code }}</code>
+          {% if code_valid %}
+            <span class="badge bg-success ms-1">Matches</span>
+          {% else %}
+            <span class="badge bg-danger ms-1">No match</span>
+          {% endif %}
+        </dd>
+        <dt class="col-sm-5">Participant #</dt>
+        <dd class="col-sm-7"><code>{{ sub.participant_number }}</code></dd>
+        <dt class="col-sm-5">Points</dt>
+        <dd class="col-sm-7">{{ sub.points }}</dd>
+        <dt class="col-sm-5">Status</dt>
+        <dd class="col-sm-7">
+          {% if sub.status == 'pending' %}
+            <span class="badge badge-pending">Pending</span>
+          {% elif sub.status == 'activated' %}
+            <span class="badge badge-activated">Activated</span>
+          {% elif sub.status == 'out_of_period' %}
+            <span class="badge badge-out">Out of period</span>
+          {% else %}
+            <span class="badge badge-rejected">Rejected</span>
+          {% endif %}
+        </dd>
+        <dt class="col-sm-5">Submitted</dt>
+        <dd class="col-sm-7">{{ sub.created_at[:19] }} UTC</dd>
+        {% if sub.activated_at %}
+        <dt class="col-sm-5">Activated</dt>
+        <dd class="col-sm-7">{{ sub.activated_at[:19] }} UTC</dd>
+        {% endif %}
+        {% if sub.notes %}
+        <dt class="col-sm-5">Notes</dt>
+        <dd class="col-sm-7 small">{{ sub.notes }}</dd>
+        {% endif %}
+      </dl>
+
+      {% if sub.status in ['pending', 'out_of_period'] %}
+      <hr>
+      <div class="d-flex gap-2">
+        <form method="post" action="{{ url_for('admin_activate', submission_id=sub.id) }}">
+          <button type="submit" class="btn btn-success"
+                  {% if not code_valid %}disabled{% endif %}
+                  onclick="return confirm('Activate and award point?')">
+            Activate
+          </button>
+        </form>
+        <form method="post" action="{{ url_for('admin_reject', submission_id=sub.id) }}">
+          <button type="submit" class="btn btn-outline-danger"
+                  onclick="return confirm('Reject this submission?')">
+            Reject
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

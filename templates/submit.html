@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Submit Entry{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="card p-4">
+      <h2 class="mb-3">Submit Photo & Code</h2>
+
+      {% if status.is_open %}
+        <div class="alert alert-success py-2">{{ status.message }}</div>
+      {% else %}
+        <div class="alert alert-warning py-2">
+          {{ status.message }} — you can still submit, but points are only awarded while the competition is open.
+        </div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data">
+        <div class="mb-3">
+          <label for="email" class="form-label">Email address</label>
+          <input type="email" class="form-control" id="email" name="email"
+                 value="{{ email or '' }}" required placeholder="you@example.com">
+        </div>
+        <div class="mb-3">
+          <label for="unique_code" class="form-label">Unique Code</label>
+          <input type="text" class="form-control" id="unique_code" name="unique_code"
+                 value="{{ unique_code or '' }}" required placeholder="e.g. DEMO-CODE-001"
+                 style="text-transform: uppercase;">
+          <div class="form-text">Enter the unique code you were given.</div>
+        </div>
+        <div class="mb-4">
+          <label for="photo" class="form-label">Photo</label>
+          <input type="file" class="form-control" id="photo" name="photo"
+                 accept="image/png,image/jpeg,image/gif,image/webp" required>
+          <div class="form-text">PNG, JPG, GIF or WebP. Max 16 MB.</div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Submit Entry</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

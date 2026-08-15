@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Your Score{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card p-4 text-center">
+      <h2 class="mb-3">Your Results</h2>
+      <div class="display-4 fw-bold text-primary mb-2">{{ sub.points }}</div>
+      <p class="text-muted mb-4">point{{ 's' if sub.points != 1 else '' }}</p>
+
+      <dl class="row text-start mb-0">
+        <dt class="col-5">Unique Number</dt>
+        <dd class="col-7"><code>{{ sub.participant_number }}</code></dd>
+        <dt class="col-5">Email</dt>
+        <dd class="col-7">{{ sub.email }}</dd>
+        <dt class="col-5">Code Used</dt>
+        <dd class="col-7"><code>{{ sub.unique_code }}</code></dd>
+        <dt class="col-5">Status</dt>
+        <dd class="col-7">
+          {% if sub.status == 'activated' %}
+            <span class="badge badge-activated">Activated</span>
+          {% elif sub.status == 'pending' %}
+            <span class="badge badge-pending">Pending</span>
+          {% elif sub.status == 'out_of_period' %}
+            <span class="badge badge-out">Out of period</span>
+          {% else %}
+            <span class="badge badge-rejected">Rejected</span>
+          {% endif %}
+        </dd>
+        <dt class="col-5">Submitted</dt>
+        <dd class="col-7">{{ sub.created_at[:19] }} UTC</dd>
+      </dl>
+
+      <a href="{{ url_for('index') }}" class="btn btn-outline-secondary mt-4">Back to Home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

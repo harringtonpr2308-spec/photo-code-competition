@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <h2 class="mb-0">Admin Dashboard</h2>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('admin_competition') }}" class="btn btn-outline-primary btn-sm">Competition Dates</a>
+    <a href="{{ url_for('admin_codes') }}" class="btn btn-outline-primary btn-sm">Stored Codes</a>
+  </div>
+</div>
+
+{% if status.is_open %}
+  <div class="alert alert-success py-2">{{ status.message }}</div>
+{% else %}
+  <div class="alert alert-secondary py-2">{{ status.message }}</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center p-3">
+      <div class="fs-3 fw-bold text-warning">{{ stats.pending }}</div>
+      <div class="text-muted small">Pending / Out of period</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center p-3">
+      <div class="fs-3 fw-bold text-success">{{ stats.activated }}</div>
+      <div class="text-muted small">Activated</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center p-3">
+      <div class="fs-3 fw-bold">{{ stats.total }}</div>
+      <div class="text-muted small">Total Submissions</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center p-3">
+      <div class="fs-3 fw-bold text-primary">{{ stats.points }}</div>
+      <div class="text-muted small">Total Points</div>
+    </div>
+  </div>
+</div>
+
+<h4 class="mb-3">Pending / Out-of-period</h4>
+{% if pending %}
+<div class="card mb-4">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Photo</th>
+          <th>Email</th>
+          <th>Code</th>
+          <th>Number</th>
+          <th>Pts</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in pending %}
+        <tr>
+          <td>#{{ s.id }}</td>
+          <td>
+            <a href="{{ url_for('admin_submission_detail', submission_id=s.id) }}">
+              <img src="{{ url_for('uploaded_file', filename=s.photo_filename) }}" class="photo-thumb" alt="">
+            </a>
+          </td>
+          <td class="small">{{ s.email }}</td>
+          <td><code>{{ s.unique_code }}</code></td>
+          <td><code>{{ s.participant_number }}</code></td>
+          <td>{{ s.points }}</td>
+          <td>
+            {% if s.status == 'out_of_period' %}
+              <span class="badge badge-out">Out of period</span>
+            {% else %}
+              <span class="badge badge-pending">Pending</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('admin_activate', submission_id=s.id) }}" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-success"
+                      onclick="return confirm('Activate and award point?')">Activate</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_reject', submission_id=s.id) }}" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-outline-danger"
+                      onclick="return confirm('Reject?')">Reject</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">No pending submissions.</p>
+{% endif %}
+
+<h4 class="mb-3">Recently Activated</h4>
+{% if activated %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>ID</th>
+          <th>Photo</th>
+          <th>Email</th>
+          <th>Code</th>
+          <th>Number</th>
+          <th>Pts</th>
+          <th>Activated</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in activated %}
+        <tr>
+          <td>#{{ s.id }}</td>
+          <td>
+            <a href="{{ url_for('admin_submission_detail', submission_id=s.id) }}">
+              <img src="{{ url_for('uploaded_file', filename=s.photo_filename) }}" class="photo-thumb" alt="">
+            </a>
+          </td>
+          <td class="small">{{ s.email }}</td>
+          <td><code>{{ s.unique_code }}</code></td>
+          <td><code>{{ s.participant_number }}</code></td>
+          <td>{{ s.points }}</td>
+          <td class="small text-muted">{{ s.activated_at[:19] if s.activated_at else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<p class="text-muted">No activated submissions yet.</p>
+{% endif %}
+{% endblock %}

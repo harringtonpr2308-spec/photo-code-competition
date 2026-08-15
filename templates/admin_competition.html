@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Competition Settings{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2 class="mb-0">Competition Settings</h2>
+  <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">← Dashboard</a>
+</div>
+
+<div class="row">
+  <div class="col-md-7">
+    <div class="card p-4">
+      <form method="post">
+        <div class="mb-3">
+          <label class="form-label">Title</label>
+          <input type="text" name="title" class="form-control"
+                 value="{{ status.row.title if status.row else '' }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Start (UTC)</label>
+          <input type="datetime-local" name="start_at" class="form-control"
+                 value="{{ status.start.strftime('%Y-%m-%dT%H:%M') if status.start else '' }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">End (UTC)</label>
+          <input type="datetime-local" name="end_at" class="form-control"
+                 value="{{ status.end.strftime('%Y-%m-%dT%H:%M') if status.end else '' }}">
+        </div>
+        <div class="form-check form-switch mb-4">
+          <input class="form-check-input" type="checkbox" name="is_open" id="is_open"
+                 {% if status.row and status.row.is_open %}checked{% endif %}>
+          <label class="form-check-label" for="is_open">Competition enabled (is_open flag)</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card p-4">
+      <h5>Current Status</h5>
+      {% if status.is_open %}
+        <div class="alert alert-success">{{ status.message }}</div>
+      {% else %}
+        <div class="alert alert-secondary">{{ status.message }}</div>
+      {% endif %}
+      <p class="small text-muted mb-0">
+        Points are only awarded automatically when both the <em>is_open</em> flag is on
+        <strong>and</strong> the current time is within the start–end window (if dates are set).
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

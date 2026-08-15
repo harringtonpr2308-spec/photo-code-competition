@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Home – Photo Code Competition{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card p-4 p-md-5 text-center">
+      <h1 class="mb-3">{{ status.row.title if status.row else 'Photo Code Competition' }}</h1>
+      <p class="lead text-muted mb-3">
+        Upload a photo with your unique code and email.
+        Matching codes during the competition period earn <strong>1 point</strong>.
+      </p>
+
+      {% if status.is_open %}
+        <div class="alert alert-success d-inline-block">{{ status.message }}</div>
+      {% else %}
+        <div class="alert alert-secondary d-inline-block">{{ status.message }}</div>
+      {% endif %}
+
+      <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+        <a href="{{ url_for('submit') }}" class="btn btn-primary btn-lg px-4">Submit Entry</a>
+        <a href="{{ url_for('check_score') }}" class="btn btn-outline-primary btn-lg px-4">Check My Score</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
